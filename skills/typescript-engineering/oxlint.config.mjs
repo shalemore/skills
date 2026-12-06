@@ -83,7 +83,6 @@ export default defineConfig({
     "unicorn/prefer-date-now": "error",
     "unicorn/prefer-default-parameters": "error",
     "unicorn/prefer-export-from": "error",
-    "unicorn/prefer-global-this": "error",
     "unicorn/prefer-modern-dom-apis": "error",
     "unicorn/prefer-modern-math-apis": "error",
     "unicorn/prefer-negative-index": "error",
