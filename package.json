@@ -2,15 +2,6 @@
   "name": "@shalemore/skills",
   "private": true,
   "type": "module",
-  "exports": {
-    "./tsconfig": "./skills/typescript-engineering/tsconfig.base.json",
-    "./oxlint": {
-      "types": "./skills/typescript-engineering/oxlint.config.d.mts",
-      "default": "./skills/typescript-engineering/oxlint.config.mjs"
-    },
-    "./ast-grep": "./skills/typescript-engineering/ast-grep",
-    "./sgconfig": "./skills/typescript-engineering/sgconfig.yml"
-  },
   "scripts": {
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -20,10 +11,8 @@
     "typecheck": "tsgo --noEmit",
     "check": "bun run format:check && bun run lint && bun run typecheck"
   },
-  "dependencies": {
-    "@tsconfig/strictest": "^2.0.9"
-  },
   "devDependencies": {
+    "@tsconfig/strictest": "^2.0.9",
     "@types/bun": "^1.4.5",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "oxfmt": "^0.81.0",
