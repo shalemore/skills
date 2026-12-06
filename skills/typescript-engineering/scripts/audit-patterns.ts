@@ -1,9 +1,14 @@
 // Counts known problem patterns across a TypeScript codebase so a cleanup pass can see what
 // remains. Reports only; actual fixes belong to oxlint --fix, ast-grep, codemod, or hand edits.
 //
-// Usage: bun scripts/audit-patterns.ts [glob ...]
+// Usage: bun scripts/audit-patterns.ts [--ignore <pattern>] [glob ...]
 
+import { execFile } from "node:child_process";
 import { glob, readFile } from "node:fs/promises";
+import path from "node:path";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 interface Pattern {
   readonly id: string;
@@ -64,45 +69,88 @@ const PATTERNS: readonly Pattern[] = [
   { id: "index-key", description: "key={index}", regex: /\bkey=\{(?:index|i|idx)\}/u },
   { id: "try-catch", description: "try {", regex: /\btry\s*\{/u },
   { id: "console", description: "console.*", regex: /\bconsole\.(?:log|warn|error|debug)\(/u },
-  { id: "use-memo", description: "useMemo(", regex: /\buseMemo\(/u },
-  { id: "use-callback", description: "useCallback(", regex: /\buseCallback\(/u },
-  { id: "memo", description: "memo(", regex: /\bmemo\(/u },
 ];
 
-const DEFAULT_SOURCES = [
-  "src/**/*.{ts,tsx}",
-  "apps/*/{src,scripts}/**/*.{ts,tsx}",
-  "packages/*/src/**/*.{ts,tsx}",
-  "plugins/*/src/**/*.{ts,tsx}",
-  "scripts/**/*.ts",
-];
-
-const IGNORED_PATHS = [
+const IGNORED_PATH_PARTS = [
   /(?:^|\/)node_modules\//u,
+  /(?:^|\/)\.git\//u,
   /(?:^|\/)dist\//u,
+  /(?:^|\/)build\//u,
   /(?:^|\/)out\//u,
-  /(?:^|\/)release\//u,
-  /(?:^|\/)e2e\//u,
-  /\/styled-system\//u,
-  /\/paraglide\//u,
-  /\.gen\.ts$/u,
-  /\.d\.ts$/u,
-  /(?:^|\/)audit-patterns\.ts$/u,
+  /\.d\.[cm]?ts$/u,
 ];
+
+function parseArgs(argv: readonly string[]): {
+  readonly ignores: readonly string[];
+  readonly globs: readonly string[];
+} {
+  const ignores: string[] = [];
+  const globs: string[] = [];
+
+  for (let index = 0; index < argv.length; index++) {
+    const arg = argv[index];
+    if (arg === undefined) continue;
+    if (arg === "--ignore") {
+      const next = argv[index + 1];
+      if (next !== undefined) {
+        ignores.push(next);
+        index++;
+      }
+      continue;
+    }
+    if (arg.startsWith("--ignore=")) {
+      ignores.push(arg.slice("--ignore=".length));
+      continue;
+    }
+    globs.push(arg);
+  }
+
+  return { ignores, globs };
+}
 
 function isComment(line: string): boolean {
   const trimmed = line.trimStart();
   return trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*");
 }
 
-function isIgnored(file: string): boolean {
-  return IGNORED_PATHS.some((pattern) => pattern.test(file));
+function isTypeScriptSource(file: string, extraIgnores: readonly string[]): boolean {
+  const normalized = file.replaceAll("\\", "/");
+  if (!normalized.endsWith(".ts") && !normalized.endsWith(".tsx")) return false;
+  if (path.posix.basename(normalized) === "audit-patterns.ts") return false;
+  if (IGNORED_PATH_PARTS.some((pattern) => pattern.test(normalized))) return false;
+  return !extraIgnores.some((ignore) => normalized.includes(ignore));
 }
 
-async function listSources(patterns: readonly string[]): Promise<string[]> {
-  const matches = await Promise.all(patterns.map((pattern) => Array.fromAsync(glob(pattern))));
-  return [...new Set(matches.flat().map((file) => file.replaceAll("\\", "/")))]
-    .filter((file) => !isIgnored(file))
+async function listGitFiles(): Promise<string[] | undefined> {
+  try {
+    const { stdout } = await execFileAsync(
+      "git",
+      ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+      { maxBuffer: 16 * 1024 * 1024 },
+    );
+    return stdout.split("\0").filter((entry) => entry.length > 0);
+  } catch {
+    return undefined;
+  }
+}
+
+async function listSources(
+  globs: readonly string[],
+  extraIgnores: readonly string[],
+): Promise<string[]> {
+  if (globs.length > 0) {
+    const matches = await Promise.all(globs.map((pattern) => Array.fromAsync(glob(pattern))));
+    return [...new Set(matches.flat().map((file) => file.replaceAll("\\", "/")))]
+      .filter((file) => isTypeScriptSource(file, extraIgnores))
+      .toSorted();
+  }
+
+  const gitFiles = await listGitFiles();
+  const candidates =
+    gitFiles ?? (await Array.fromAsync(glob("**/*.{ts,tsx}"))).map((f) => f.replaceAll("\\", "/"));
+
+  return [...new Set(candidates)]
+    .filter((file) => isTypeScriptSource(file, extraIgnores))
     .toSorted();
 }
 
@@ -120,9 +168,8 @@ function tally(id: string, location: string, matches: number): void {
   counts.set(id, entry);
 }
 
-const cliPatterns = process.argv.slice(2);
-const sourcePatterns = cliPatterns.length > 0 ? cliPatterns : DEFAULT_SOURCES;
-const files = await listSources(sourcePatterns);
+const { ignores, globs } = parseArgs(process.argv.slice(2));
+const files = await listSources(globs, ignores);
 const texts = await Promise.all(files.map((file) => readFile(file, "utf8")));
 
 texts.forEach((text, fileIndex) => {

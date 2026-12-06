@@ -148,13 +148,21 @@ only make code generation easier.
 - **KISS, DRY, and minimal side effects.** Extract shared pure functions or components once there is
   a second real use—never build generic factories, registries, config-driven renderers, or wrapper
   hooks for one-off needs or hypothetical reuse. Avoid deeply nested ternaries and stringly-typed
-  dispatch. Derive values with plain functions or framework memos instead of syncing state through
-  effects; reserve effects for external I/O (DOM APIs, IPC, timers) and always clean up listeners.
-- **Declarative UI and static styling.** Build DOM declaratively with JSX rather than
-  `document.createElement` chains or HTML strings (except inside third-party extension points that
-  require raw DOM). Keep static Tailwind classes directly in JSX `className` (including string
-  literals inside `cn()`) to preserve editor completion; express multi-variant styles with `cva`
-  rather than `Record<..., string>` class maps.
+  dispatch. Derive values during render or with fine-grained memos instead of syncing state through
+  effects (`useEffect` / `createEffect`); reserve effects for external I/O (DOM APIs, IPC, timers)
+  and always clean up listeners. Only ban manual `useMemo`, `useCallback`, and `memo` when the
+  project actually enables React Compiler (in which case run `scripts/audit-react-compiler.ts`); in
+  plain React without the compiler, keep them where reference stability or expensive computation
+  requires them.
+- **Modern UI frameworks, declarative JSX, and Tailwind + `cn`.** For greenfield UI projects where
+  constraints allow, prefer **SolidJS 2**—its fine-grained reactivity eliminates virtual DOM diffing,
+  hook dependency arrays, and manual memoization workarounds. Build DOM declaratively with JSX rather
+  than `document.createElement` chains or HTML strings (except inside third-party extension points
+  that require raw DOM). Style with **Tailwind CSS** directly in JSX `className` to preserve editor
+  completion; merge conditional or overridable classes with shadcn's standalone **`cn`** package
+  (`import { cn } from "cn"`, or `npx shadcn@latest migrate cn`) instead of `clsx` +
+  `tailwind-merge`, and express multi-variant recipes with `cva` rather than `Record<..., string>`
+  class maps.
 - **Naming, imports, and module layout.** Use `kebab-case` for files and folders, `PascalCase` for
   components, `useXxx` / `createXxx` for hooks and reactive primitives, and `UPPER_SNAKE_CASE` for
   constants. Organize application code by feature (`features/<feature>`), shared helpers in `lib`,
@@ -230,7 +238,9 @@ repository as a Git devDependency (`github:shalemore/skills`) and keep only mini
 - **Treat `audit:patterns` as a tally, not a verdict.** Regex pattern counters (`?? ""`,
   `Record<string, ...>`, `!== undefined &&`) only measure remaining candidates. Confirm with type
   information (`ts-morph`) before changing a hit—never rewrite valid type narrowing just to satisfy
-  a regex.
+  a regex. For projects using React with React Compiler enabled, run
+  `scripts/audit-react-compiler.ts` to catch manual `useMemo` / `useCallback` / `memo` and
+  `Math.min/max(...spread)` patterns automatically.
 - **Auto-fix first, reason second.** After edits, run automated fixers (`oxfmt`,
   `oxlint --type-aware --fix`, and `ast-grep scan --update-all`) before diagnosing remaining errors
   manually—never spend agent turns hand-fixing mechanical issues a tool already repairs.
@@ -242,7 +252,7 @@ repository as a Git devDependency (`github:shalemore/skills`) and keep only mini
   machines, and non-obvious business boundaries rather than duplicating assertions for pure mappings
   or compiler-locked branches. Never simplify away a defensive branch documented with a "why"
   comment without verifying the underlying constraint.
-- **Quote brace paths in PowerShell.** Wrap paths containing braces (e.g., `src/routes/{-$locale}/...`)
+- **Quote brace paths in PowerShell.** Wrap paths containing braces (e.g., `src/routes/{id}/...`)
   in single quotes `'...'` when passing them to `git` or CLI tools in PowerShell.
 
 ## Bundled Assets
@@ -250,4 +260,5 @@ repository as a Git devDependency (`github:shalemore/skills`) and keep only mini
 - `oxlint.config.ts` — shared base `oxlint` configuration (exported as `@shalemore/skills/oxlint`).
 - `sgconfig.yml` & `ast-grep/` — consolidated `ast-grep` rule set (`.ts` and `.tsx`, exported as
   `@shalemore/skills/sgconfig` and `@shalemore/skills/ast-grep`).
-- `scripts/` — reusable `audit-patterns.ts`, `codemod.ts`, and `cycles.ts` utilities.
+- `scripts/` — reusable `audit-patterns.ts`, `audit-react-compiler.ts`, `codemod.ts`, and
+  `cycles.ts` utilities.

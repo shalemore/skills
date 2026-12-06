@@ -1,40 +1,85 @@
 // Reports runtime import cycles using TypeScript's module resolver. Only value imports and value
 // re-exports count: type-only imports and inline `type` specifiers are erased at runtime.
 //
-// Usage: bun scripts/cycles.ts [tsconfig-glob ...]
+// Usage: bun scripts/cycles.ts [--ignore <pattern>] [tsconfig-glob ...]
 
+import { execFile } from "node:child_process";
 import { glob } from "node:fs/promises";
 import path from "node:path";
+import { promisify } from "node:util";
 import { Project, type SourceFile } from "ts-morph";
 
+const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
-const DEFAULT_CONFIGS = [
-  "tsconfig.json",
-  "apps/*/tsconfig*.json",
-  "packages/*/tsconfig.json",
-  "plugins/*/tsconfig.json",
+const IGNORED_PATH_PARTS = [
+  /(?:^|\/)node_modules\//u,
+  /(?:^|\/)\.git\//u,
+  /(?:^|\/)dist\//u,
+  /(?:^|\/)build\//u,
+  /(?:^|\/)out\//u,
+  /\.d\.[cm]?ts$/u,
 ];
 
-const IGNORED = [
-  /\/dist\//u,
-  /\/node_modules\//u,
-  /\/styled-system\//u,
-  /\/paraglide\//u,
-  /\/e2e\//u,
-  /\.gen\.ts$/u,
-  /\.d\.ts$/u,
-];
+function parseArgs(argv: readonly string[]): {
+  readonly ignores: readonly string[];
+  readonly globs: readonly string[];
+} {
+  const ignores: string[] = [];
+  const globs: string[] = [];
 
-function isIgnored(filePath: string): boolean {
-  const normalized = filePath.replaceAll("\\", "/");
-  return IGNORED.some((pattern) => pattern.test(normalized));
+  for (let index = 0; index < argv.length; index++) {
+    const arg = argv[index];
+    if (arg === undefined) continue;
+    if (arg === "--ignore") {
+      const next = argv[index + 1];
+      if (next !== undefined) {
+        ignores.push(next);
+        index++;
+      }
+      continue;
+    }
+    if (arg.startsWith("--ignore=")) {
+      ignores.push(arg.slice("--ignore=".length));
+      continue;
+    }
+    globs.push(arg);
+  }
+
+  return { ignores, globs };
 }
 
-async function listConfigs(patterns: readonly string[]): Promise<string[]> {
+function isIgnored(filePath: string, extraIgnores: readonly string[]): boolean {
+  const normalized = filePath.replaceAll("\\", "/");
+  if (IGNORED_PATH_PARTS.some((pattern) => pattern.test(normalized))) return true;
+  return extraIgnores.some((ignore) => normalized.includes(ignore));
+}
+
+async function listGitFiles(): Promise<Set<string> | undefined> {
+  try {
+    const { stdout } = await execFileAsync(
+      "git",
+      ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+      { maxBuffer: 16 * 1024 * 1024 },
+    );
+    const resolved = stdout
+      .split("\0")
+      .filter((entry) => entry.length > 0)
+      .map((entry) => path.resolve(ROOT, entry).replaceAll("\\", "/"));
+    return new Set(resolved);
+  } catch {
+    return undefined;
+  }
+}
+
+async function listConfigs(
+  globs: readonly string[],
+  extraIgnores: readonly string[],
+): Promise<string[]> {
+  const patterns = globs.length > 0 ? globs : ["**/tsconfig*.json"];
   const matches = await Promise.all(patterns.map((pattern) => Array.fromAsync(glob(pattern))));
   return [...new Set(matches.flat().map((file) => file.replaceAll("\\", "/")))]
-    .filter((file) => !isIgnored(file))
+    .filter((file) => !isIgnored(file, extraIgnores))
     .toSorted();
 }
 
@@ -65,16 +110,18 @@ function valueImportsOf(source: SourceFile): string[] {
   return targets;
 }
 
-const cliPatterns = process.argv.slice(2);
-const configPatterns = cliPatterns.length > 0 ? cliPatterns : DEFAULT_CONFIGS;
-const configs = await listConfigs(configPatterns);
+const { ignores, globs } = parseArgs(process.argv.slice(2));
+const [configs, gitFiles] = await Promise.all([listConfigs(globs, ignores), listGitFiles()]);
 
 const sources = new Map<string, SourceFile>();
 for (const config of configs) {
   const project = new Project({ tsConfigFilePath: config, skipAddingFilesFromTsConfig: false });
   for (const source of project.getSourceFiles()) {
     const filePath = source.getFilePath();
-    if (!isIgnored(filePath)) sources.set(filePath, source);
+    const normalized = filePath.replaceAll("\\", "/");
+    if (isIgnored(normalized, ignores)) continue;
+    if (gitFiles !== undefined && !gitFiles.has(normalized)) continue;
+    sources.set(filePath, source);
   }
 }
 
