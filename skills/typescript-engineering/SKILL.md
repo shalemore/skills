@@ -215,6 +215,11 @@ domain logic.
 - **Whole-Program Audits:** Wire `knip` (dead files, unused exports/deps), `jscpd` (duplication),
   and runtime import-cycle detection (`cycles.ts`) into a single blocking `audit` gate before
   merging.
+- **SFC & Template Frameworks (Vue / Svelte / Angular):** The bundled `oxlint`, `tsgo`,
+  `ast-grep`, and `scripts/` target `.ts` / `.tsx` files. In Vue, Svelte, or Angular projects,
+  apply them to the `.ts` logic layer, and additionally run framework checkers (`vue-tsc --noEmit`
+  with `eslint-plugin-vue`, `svelte-check`, or `ngc` / `angular-eslint`) so SFC scripts and
+  templates are not left unchecked.
 
 ### Sharing Configs Without Publishing to npm
 
