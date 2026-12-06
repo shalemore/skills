@@ -22,7 +22,6 @@ export default defineConfig({
       { fixMixedExportsWithInlineTypeSpecifier: true },
     ],
     "typescript/no-explicit-any": "error",
-    "typescript/no-import-type-side-effects": "error",
     "typescript/no-non-null-asserted-nullish-coalescing": "error",
     "typescript/no-non-null-assertion": "error",
     "typescript/no-unnecessary-boolean-literal-compare": "error",
@@ -30,7 +29,10 @@ export default defineConfig({
     "typescript/no-unnecessary-type-arguments": "error",
     "typescript/no-unnecessary-type-assertion": "error",
     "typescript/prefer-includes": "error",
-    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-nullish-coalescing": [
+      "error",
+      { ignoreConditionalTests: true, ignorePrimitives: { string: true } },
+    ],
     "typescript/prefer-optional-chain": "error",
     "typescript/prefer-string-starts-ends-with": "error",
     "typescript/switch-exhaustiveness-check": [
