@@ -42,6 +42,8 @@ export default defineConfig({
 
     // --- Core ESLint: readability, modern syntax, and dead assignments ---
     "eslint/eqeqeq": "error",
+    // Sequential loops (polling, retries, cursor pagination) legitimately await each step.
+    "eslint/no-await-in-loop": "off",
     "eslint/no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
     "eslint/no-else-return": "error",
     "eslint/no-lonely-if": "error",
@@ -71,6 +73,9 @@ export default defineConfig({
         varsIgnorePattern: "^_",
       },
     ],
+
+    // Immutable object spread inside .map() is preferred over in-place Object.assign mutation.
+    "oxc/no-map-spread": "off",
 
     // --- Unicorn: modern platform APIs and concise idioms ---
     "unicorn/consistent-function-scoping": "off",
