@@ -42,7 +42,6 @@ export default defineConfig({
 
     // --- Core ESLint: readability, modern syntax, and dead assignments ---
     "eslint/eqeqeq": "error",
-    "eslint/no-await-in-loop": "off",
     "eslint/no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
     "eslint/no-else-return": "error",
     "eslint/no-lonely-if": "error",
@@ -72,8 +71,6 @@ export default defineConfig({
         varsIgnorePattern: "^_",
       },
     ],
-
-    "oxc/no-map-spread": "off",
 
     // --- Unicorn: modern platform APIs and concise idioms ---
     "unicorn/consistent-function-scoping": "off",
