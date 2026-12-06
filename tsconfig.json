@@ -1,12 +1,10 @@
 {
-  "extends": "@tsconfig/strictest/tsconfig.json",
+  "extends": "./skills/typescript-engineering/tsconfig.base.json",
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "strict": true,
     "noEmit": true,
-    "skipLibCheck": true,
     "types": ["bun"]
   },
   "include": ["skills/**/*.ts", "scripts/**/*.ts"]

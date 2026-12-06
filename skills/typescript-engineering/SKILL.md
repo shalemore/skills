@@ -10,9 +10,13 @@ can enforce without manual policing.
 
 ## Type Safety and Boundaries
 
-- **Extend `@tsconfig/strictest`.** Every `tsconfig.json` extends
-  `@tsconfig/strictest/tsconfig.json` (`noUncheckedIndexedAccess`, `noUnusedLocals`,
-  `noImplicitReturns`, `exactOptionalPropertyTypes`, etc.). Never weaken its flags.
+- **Extend the shared base config.** Every `tsconfig.json` extends `@shalemore/skills/tsconfig`,
+  which pins `@tsconfig/strictest` (`noUncheckedIndexedAccess`, `noUnusedLocals`,
+  `noImplicitReturns`, etc.) and turns `exactOptionalPropertyTypes` off. Keep the remaining flags
+  on; enable `exactOptionalPropertyTypes` only in code that genuinely distinguishes an absent key
+  from an explicit `undefined` (serialized PATCH payloads, persisted state). React props and object
+  spreads always carry explicit `undefined`, so leaving it on forces `?: T | undefined` noise into
+  every component.
 - **No assertions as escape hatches.** Never use `as` or `!` (`no-non-null-assertion`) to silence
   the compiler. Narrow with `typeof`, `in`, `Array.isArray`, discriminated unions, or type
   predicates. Double assertions (`as unknown as T` / `as any as T`) are strictly forbidden (enforced
@@ -196,7 +200,8 @@ domain logic.
 - **Formatting (`oxfmt`):** Formats `.ts`, `.tsx`, `.md`, `.json`, and `.yml`, and maintains import
   ordering (`sortImports`).
 - **Linting & Type Checking (`oxlint` + `tsgo`):** Run `oxlint --type-aware --type-check` alongside
-  `tsgo --noEmit` (with `@tsconfig/strictest`). Prefer `oxlint` over custom AST rules whenever
+  `tsgo --noEmit` (with the shared `@shalemore/skills/tsconfig`). Prefer `oxlint` over custom AST
+  rules whenever
   `oxlint` can check and `--fix` a rule natively. The bundled `oxlint.config.mjs` enforces strict
   TypeScript (`consistent-type-imports`, `consistent-type-exports`, `no-explicit-any`,
   `no-import-type-side-effects`, `no-non-null-assertion`, `no-unnecessary-condition`,
@@ -228,7 +233,9 @@ domain logic.
 Consuming repositories do not copy shared configs or publish a separate npm package. Install this
 repository as a Git devDependency (`github:shalemore/skills`) and keep only minimal local entries:
 
-- `tsconfig.json`: extends `@tsconfig/strictest/tsconfig.json`.
+- `tsconfig.json`: `{ "extends": "@shalemore/skills/tsconfig", "compilerOptions": { ... } }`; the
+  base already carries the strict flags, so projects only add their own target, JSX, paths, and
+  `include`/`exclude`.
 - `oxlint.config.ts`: `defineConfig({ extends: [baseConfig], ...projectOverrides })`.
 - `sgconfig.yml`: point `ruleDirs` to the installed `ast-grep/` directory under `node_modules/`
   (plus any project-local rules directory).
@@ -264,6 +271,8 @@ repository as a Git devDependency (`github:shalemore/skills`) and keep only mini
 
 ## Bundled Assets
 
+- `tsconfig.base.json` — shared TypeScript base (exported as `@shalemore/skills/tsconfig`): pins
+  `@tsconfig/strictest` and turns `exactOptionalPropertyTypes` off.
 - `oxlint.config.mjs` — shared base `oxlint` configuration (exported as `@shalemore/skills/oxlint`).
 - `sgconfig.yml` & `ast-grep/` — consolidated `ast-grep` rule set (`.ts` and `.tsx`, exported as
   `@shalemore/skills/sgconfig` and `@shalemore/skills/ast-grep`).
