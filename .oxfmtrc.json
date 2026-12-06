@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "sortImports": {
+    "customGroups": [
+      {
+        "groupName": "side",
+        "selector": "side_effect"
+      }
+    ],
+    "groups": ["side", "builtin", "external", ["sibling", "parent", "index"], "style", "unknown"],
+    "newlinesBetween": false,
+    "sortSideEffects": false,
+    "ignoreCase": false
+  },
+  "ignorePatterns": ["node_modules/**"],
+  "overrides": [
+    {
+      "files": ["*.jsonc"],
+      "options": {
+        "trailingComma": "none"
+      }
+    }
+  ]
+}

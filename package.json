@@ -1,0 +1,28 @@
+{
+  "name": "@shalemore/skills",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./oxlint": "./skills/typescript-engineering/oxlint.config.ts",
+    "./ast-grep": "./skills/typescript-engineering/ast-grep",
+    "./sgconfig": "./skills/typescript-engineering/sgconfig.yml"
+  },
+  "scripts": {
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "fix": "oxfmt && oxlint -c skills/typescript-engineering/oxlint.config.ts --type-aware --fix",
+    "generate:readme": "bun scripts/generate-readme.ts && oxfmt README.md",
+    "lint": "oxlint -c skills/typescript-engineering/oxlint.config.ts --type-aware --type-check",
+    "typecheck": "tsgo --noEmit",
+    "check": "bun run format:check && bun run lint && bun run typecheck"
+  },
+  "devDependencies": {
+    "@tsconfig/strictest": "^2.0.9",
+    "@types/bun": "^1.4.5",
+    "@typescript/native-preview": "7.0.0-dev.20260707.2",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "ts-morph": "^28.0.0"
+  }
+}

@@ -203,7 +203,7 @@ table and its notes.
 | `th` immersive          | `เต็มหน้าจอ` (full screen)                    | `ดื่มด่ำ`                                                     |
 | `th` sample             | `กรอบการ์ด` / `ซ่อนไป`                        | `การ์ด` / `ถูกซ่อน`                                           |
 | `hi` context menu       | `कॉन्टेक्स्ट मेन्यू`                               | `संदर्भ मेन्यू`                                                 |
-| `hi` pointer            | `सूचक`                                       | `पॉइंटर`                                                   |
+| `hi` pointer            | `सूचक`                                       | `पॉइंटर`                                                    |
 | `hi` hide               | `किनारे हो जाते हैं`                            | `छिप जाते हैं`                                                |
 | `id` sample             | `Pin`                                       | `Menyematkan`                                              |
 | `vi` sample             | `Ghim trên thanh bên`                       | `Ghim thanh bên`                                           |
