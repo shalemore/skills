@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./oxlint": "./skills/typescript-engineering/oxlint.config.mjs",
+    "./oxlint": {
+      "types": "./skills/typescript-engineering/oxlint.config.d.mts",
+      "default": "./skills/typescript-engineering/oxlint.config.mjs"
+    },
     "./ast-grep": "./skills/typescript-engineering/ast-grep",
     "./sgconfig": "./skills/typescript-engineering/sgconfig.yml"
   },
