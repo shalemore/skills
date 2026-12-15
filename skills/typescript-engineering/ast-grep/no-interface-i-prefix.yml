@@ -1,0 +1,19 @@
+id: no-interface-i-prefix
+language: TypeScript
+severity: error
+message: Omit the `I` prefix on interface names (e.g. `StorageAdapter`, not `IStorageAdapter`).
+rule:
+  kind: interface_declaration
+  has:
+    field: name
+    regex: "^I[A-Z][a-z]"
+---
+id: no-interface-i-prefix-tsx
+language: Tsx
+severity: error
+message: Omit the `I` prefix on interface names (e.g. `StorageAdapter`, not `IStorageAdapter`).
+rule:
+  kind: interface_declaration
+  has:
+    field: name
+    regex: "^I[A-Z][a-z]"

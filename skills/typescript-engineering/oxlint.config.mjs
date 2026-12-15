@@ -42,12 +42,15 @@ export default defineConfig({
 
     // --- Core ESLint: readability, modern syntax, and dead assignments ---
     "eslint/eqeqeq": "error",
+    "eslint/max-depth": ["error", { max: 3 }],
+    "eslint/max-params": ["error", { max: 3 }],
     // Sequential loops (polling, retries, cursor pagination) legitimately await each step.
     "eslint/no-await-in-loop": "off",
     "eslint/no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
     "eslint/no-else-return": "error",
     "eslint/no-lonely-if": "error",
     "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": ["error", { props: true }],
     "eslint/no-restricted-imports": [
       "error",
       {
@@ -80,6 +83,7 @@ export default defineConfig({
     // --- Unicorn: modern platform APIs and concise idioms ---
     "unicorn/consistent-function-scoping": "off",
     "unicorn/no-lonely-if": "error",
+    "unicorn/no-negated-condition": "error",
     "unicorn/no-useless-promise-resolve-reject": "error",
     "unicorn/no-useless-switch-case": "error",
     "unicorn/prefer-array-find": "error",
@@ -103,4 +107,14 @@ export default defineConfig({
     "unicorn/prefer-string-trim-start-end": "error",
     "unicorn/prefer-structured-clone": "error",
   },
+  overrides: [
+    {
+      files: ["**/*.{test,spec}.{ts,tsx}"],
+      plugins: ["vitest"],
+      rules: {
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "warn",
+      },
+    },
+  ],
 });
