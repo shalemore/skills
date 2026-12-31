@@ -1,7 +1,15 @@
 {
   "name": "@shalemore/skills",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Agent skills for coding agents.",
+  "license": "MIT",
+  "files": [
+    "skills"
+  ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "format": "oxfmt",
     "format:check": "oxfmt --check",

@@ -165,12 +165,35 @@ logic:
 
 ### Consuming Bundled Assets
 
-Install once with `npx skills add shalemore/skills`, commit `.agents/skills/typescript-engineering/`
-(so CI has it), and wire configs directly from that directory:
+Install with pnpm so the skill is linked to `.agents/skills/typescript-engineering/` from
+`node_modules`:
 
-| Asset | How to wire | Purpose |
-| --- | --- | --- |
-| `tsconfig.base.json` | `"extends": "./.agents/skills/typescript-engineering/tsconfig.base.json"` | Pins `@tsconfig/strictest` (keep in devDeps) with `exactOptionalPropertyTypes: false` |
-| `oxlint.config.mjs` | `defineConfig({ extends: [base], ...overrides })` | Shared strict TS, function/test hygiene, and `unicorn` lint rules |
-| `sgconfig.yml` & `ast-grep/` | `ruleDirs: [.agents/skills/typescript-engineering/ast-grep]` | Consolidated TypeScript/TSX structural AST rules |
-| `scripts/*.ts` | Invoke directly from `package.json` scripts | `audit-patterns.ts`, `audit-react-compiler.ts`, `codemod.ts`, `cycles.ts` |
+```sh
+pnpm add -D github:shalemore/skills
+```
+
+Add the project defaults to `pnpm-workspace.yaml`, commit it with the lockfile and
+`.agents/skills/.gitignore`, and `pnpm install` recreates the link in CI:
+
+```yaml
+skills:
+  dirs:
+    - .agents/skills
+permissions:
+  "@shalemore/skills@git+https://github.com/shalemore/skills.git":
+    skills: true
+```
+
+If the package is installed from npm (`pnpm add -D @shalemore/skills`), use `"@shalemore/skills"`
+as the permissions key instead. Remove any existing copy or link of the skill before installing;
+pnpm keeps entries it did not create and falls back to a prefixed link name. Without pnpm,
+`npx skills add shalemore/skills` installs the same layout into `.agents/skills/`.
+
+Wire configs directly from that directory:
+
+| Asset                        | How to wire                                                               | Purpose                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `tsconfig.base.json`         | `"extends": "./.agents/skills/typescript-engineering/tsconfig.base.json"` | Pins `@tsconfig/strictest` (keep in devDeps) with `exactOptionalPropertyTypes: false` |
+| `oxlint.config.mjs`          | `defineConfig({ extends: [base], ...overrides })`                         | Shared strict TS, function/test hygiene, and `unicorn` lint rules                     |
+| `sgconfig.yml` & `ast-grep/` | `ruleDirs: [.agents/skills/typescript-engineering/ast-grep]`              | Consolidated TypeScript/TSX structural AST rules                                      |
+| `scripts/*.ts`               | Invoke directly from `package.json` scripts                               | `audit-patterns.ts`, `audit-react-compiler.ts`, `codemod.ts`, `cycles.ts`             |

@@ -4,9 +4,32 @@ Agent skills for coding agents.
 
 ## Install
 
+### pnpm
+
+```sh
+pnpm add -D github:shalemore/skills
+```
+
+pnpm links approved skills into `.agents/skills` as symlinks. Add this to the consuming project's `pnpm-workspace.yaml` so every install uses the same directory and approval without prompting:
+
+```yaml
+skills:
+  dirs:
+    - .agents/skills
+permissions:
+  "@shalemore/skills@git+https://github.com/shalemore/skills.git":
+    skills: true
+```
+
+Remove any existing copies or links of the same skills from `.agents/skills` first; pnpm keeps entries it did not create and falls back to a prefixed link name. If the package is installed from npm (`pnpm add -D @shalemore/skills`), use `"@shalemore/skills"` as the permissions key instead.
+
+### npx skills
+
 ```sh
 npx skills add shalemore/skills
 ```
+
+Installs into the current project by default; pass `-g` for a user-wide install.
 
 ## Skills
 
