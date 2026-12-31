@@ -169,16 +169,14 @@ Install with pnpm so the skill is linked to `.agents/skills/typescript-engineeri
 `node_modules`:
 
 ```sh
+mkdir -p .agents/skills
 pnpm add -D github:shalemore/skills
 ```
 
 Add the project defaults to `pnpm-workspace.yaml`, commit it with the lockfile and
-`.agents/skills/.gitignore`, and `pnpm install` recreates the link in CI:
+`.agents/skills/.gitignore` that pnpm writes, and `pnpm install` recreates the link in CI:
 
 ```yaml
-skills:
-  dirs:
-    - .agents/skills
 permissions:
   "@shalemore/skills@git+https://github.com/shalemore/skills.git":
     skills: true
